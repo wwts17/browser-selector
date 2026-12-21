@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a change to a browser or bookmark workflow
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional examples and remove private URLs, profile names and personal information from screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What should happen?
+    validations:
+      required: true

@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible problem with Browser Selector
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use example.com. Remove personal URLs, names, local paths and credentials from screenshots and logs. For vulnerabilities, follow the security policy.
+  - type: input
+    id: versions
+    attributes:
+      label: App, macOS and browser versions
+      placeholder: Browser Selector 1.0.0, macOS 15, Safari
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include how you opened the link or bookmark.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Privacy and documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s Tests/Automation
+      - run: python3 Scripts/check_privacy.py --ref HEAD
+      - run: bash -n Scripts/build.sh && bash -n Scripts/package.sh
+
+  test:
+    name: Swift and app bundle (${{ matrix.runner }})
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: swift --version && xcodebuild -version
+      - name: Run debug tests
+        run: swift test
+      - name: Run release tests
+        run: swift test -c release
+      - name: Build and verify native app
+        run: |
+          ./Scripts/build.sh
+          app="dist/Browser Selector.app"
+          codesign --verify --deep --strict "$app"
+          xcrun lipo -verify_arch "$(uname -m)" "$app/Contents/MacOS/BrowserSelector"
+          for locale in en zh-Hans; do
+            cmp "Resources/$locale.lproj/Localizable.strings" "$app/Contents/Resources/$locale.lproj/Localizable.strings"
+          done
