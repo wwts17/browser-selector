@@ -30,7 +30,7 @@ if [[ "${1:-}" == "--universal" ]]; then
     for arch in arm64 x86_64; do
         build_binary "$stage/$arch" --scratch-path "$PWD/.build/release-$arch" \
             --triple "$arch-apple-macosx14.0" "$@"
-        xcrun lipo -verify_arch "$arch" "$stage/$arch"
+        xcrun lipo "$stage/$arch" -verify_arch "$arch"
     done
     xcrun lipo -create "$stage/arm64" "$stage/x86_64" -output "$executable"
     for arch in arm64 x86_64; do

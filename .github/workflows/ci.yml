@@ -47,7 +47,7 @@ jobs:
           ./Scripts/build.sh
           app="dist/Browser Selector.app"
           codesign --verify --deep --strict "$app"
-          xcrun lipo -verify_arch "$(uname -m)" "$app/Contents/MacOS/BrowserSelector"
+          xcrun lipo "$app/Contents/MacOS/BrowserSelector" -verify_arch "$(uname -m)"
           for locale in en zh-Hans; do
             cmp "Resources/$locale.lproj/Localizable.strings" "$app/Contents/Resources/$locale.lproj/Localizable.strings"
           done
