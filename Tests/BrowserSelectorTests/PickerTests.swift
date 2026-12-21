@@ -4,15 +4,21 @@ import SwiftUI
 import Testing
 @testable import BrowserSelector
 
-@MainActor private func sampleBrowsers() -> [Browser] {
+@MainActor private func sampleBrowsers(loadIcons: Bool = false) -> [Browser] {
     let apps = [(Chromium.chrome.id, "Google Chrome", "Chrome"),
                 (Chromium.brave.id, "Brave Browser", "Brave"),
                 ("com.apple.Safari", "Safari", "Safari")]
     return apps.map { id, file, name in
         let url = URL(fileURLWithPath: "/Applications/\(file).app")
         let asset = id == "com.apple.Safari" ? "AppIconUpdated.icns" : "app.icns"
-        let icon = NSImage(contentsOf: url.appending(path: "Contents/Resources/" + asset))
-            ?? NSWorkspace.shared.icon(forFile: url.path)
+        // Only opt-in documentation snapshots need icons from installed applications.
+        let icon: NSImage
+        if loadIcons {
+            icon = NSImage(contentsOf: url.appending(path: "Contents/Resources/" + asset))
+                ?? NSWorkspace.shared.icon(forFile: url.path)
+        } else {
+            icon = NSImage(size: NSSize(width: 64, height: 64))
+        }
         icon.size = NSSize(width: 64, height: 64)
         return Browser(id: id, url: url, name: name, icon: icon)
     }
@@ -102,7 +108,8 @@ import Testing
     let profiles = Dictionary(uniqueKeysWithValues: Chromium.allCases.map { browser in
         (browser, ProfileList(profiles: [Profile(browser: browser, directory: "Profile 1", name: "Work")]))
     })
-    let model = AppModel(file: file, browsers: sampleBrowsers(), profileLists: profiles)
+    let output = ProcessInfo.processInfo.environment["BROWSER_SELECTOR_SCREENSHOTS"]
+    let model = AppModel(file: file, browsers: sampleBrowsers(loadIcons: output != nil), profileLists: profiles)
     AppLanguage.shared.select("en")
     let link = try #require(OpenRequest(URL(string: "https://www.swift.org/documentation/")!))
     for mode in [AppAppearance.light, .dark] {
@@ -118,7 +125,7 @@ import Testing
         let size = host.fittingSize
         #expect(size.width == 430)
         #expect((180...215).contains(size.height))
-        if let output = ProcessInfo.processInfo.environment["BROWSER_SELECTOR_SCREENSHOTS"] {
+        if let output {
             let folder = URL(fileURLWithPath: output, isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try capture(host, size: size, to: folder.appending(path: "chooser-\(mode.rawValue).png"))

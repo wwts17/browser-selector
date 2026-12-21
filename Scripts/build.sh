@@ -27,9 +27,20 @@ build_binary() {
 executable="$app/Contents/MacOS/BrowserSelector"
 if [[ "${1:-}" == "--universal" ]]; then
     shift
+    # Separate scratch directories let both architectures compile concurrently.
+    pids=()
     for arch in arm64 x86_64; do
         build_binary "$stage/$arch" --scratch-path "$PWD/.build/release-$arch" \
-            --triple "$arch-apple-macosx14.0" "$@"
+            --triple "$arch-apple-macosx14.0" "$@" > "$stage/$arch.log" 2>&1 &
+        pids+=("$!")
+    done
+    status=0
+    for pid in "${pids[@]}"; do
+        wait "$pid" || status=1
+    done
+    cat "$stage/arm64.log" "$stage/x86_64.log"
+    if [[ "$status" != 0 ]]; then exit "$status"; fi
+    for arch in arm64 x86_64; do
         xcrun lipo "$stage/$arch" -verify_arch "$arch"
     done
     xcrun lipo -create "$stage/arm64" "$stage/x86_64" -output "$executable"
