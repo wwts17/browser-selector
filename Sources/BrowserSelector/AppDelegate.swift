@@ -38,8 +38,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // a chance to select links-only mode before creating any windows.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 guard let self, self.session.mode == .starting else { return }
-                self.showMain()
+                if self.showMain() { self.offerDefaultSetup() }
             }
+        }
+    }
+
+    // Only an explicit desktop launch can offer setup, never a link or file event.
+    private func offerDefaultSetup() {
+        let defaults = UserDefaults.standard
+        let key = "didOfferDefaultSetup"
+        guard let mainWindow, !model.loadFailed, !defaults.bool(forKey: key),
+              Handler.allCases.allSatisfy({ model.handlers[$0] != nil }) else { return }
+        defaults.set(true, forKey: key)
+        guard model.configuration.previousHandlers.isEmpty,
+              !Handler.allCases.contains(where: { model.isSelector($0) }) else { return }
+        let prompt = NSAlert()
+        prompt.messageText = tr("Set BrowserSelector as the default for web links and HTML files?")
+        prompt.addButton(withTitle: tr("Set as Default"))
+        prompt.addButton(withTitle: tr("Cancel"))
+        prompt.beginSheetModal(for: mainWindow) { [weak self] response in
+            guard response == .alertFirstButtonReturn else { return }
+            Task { await self?.model.changeDefaults(Handler.allCases, restore: false) }
         }
     }
 

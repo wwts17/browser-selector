@@ -53,9 +53,9 @@ open "dist/Browser Selector.app"
 
 ## 快速上手
 
-1. 启动 Browser Selector，按 **⌘,** 进入「通用设置」。首次启动默认使用简体中文，可在「语言」中切换到 English。「外观」默认跟随系统，也可选择浅色或深色。
-2. 点「测试链接」，用 `https://example.com/` 试用当前规则。按 **Esc** 可取消选择。
-3. 如需接收外部链接，在「网页链接」旁点「设为默认」并在 macOS 中确认。访达打开本地文件的方式可在「HTML 文件」中单独设置。
+1. 首次直接启动 Browser Selector 时，点「设为默认」并在 macOS 中确认，即可接收网页链接和 HTML 文件。只使用书签库可以点「取消」。
+2. 按 **⌘,** 进入「通用设置」。检查「网页链接」和「HTML 文件」下方的应用名称。绿色勾和 **BrowserSelector** 表示关联已生效。这里可以分别更改两项设置，macOS 有时会同时切换两项。默认语言为简体中文，也可切换为 English。
+3. 点「测试链接」，用 `https://example.com/` 预览选择框。按 **Esc** 取消。要验证系统默认浏览器是否生效，在终端运行 `open 'https://example.com/'`。
 
 在移动应用前，也可以从项目目录运行以下命令，单次试用选择框，保留原有系统默认设置。
 
@@ -64,7 +64,7 @@ open -a "$PWD/dist/Browser Selector.app" 'https://example.com/?demo=1#test'
 open -a "$PWD/dist/Browser Selector.app" "$PWD/Examples/check.html"
 ```
 
-完成默认设置后，直接使用 `open 'https://example.com/'` 或在访达双击[离线测试页](Examples/check.html) 即可。
+在访达双击[离线测试页](Examples/check.html) 可验证 HTML 文件的关联。
 
 直接启动应用会打开书签库。关闭主窗口后应用继续运行，点 Dock 图标可回到原来的页面，右键菜单可搜索、添加书签或进入设置。仅因外部链接启动时，处理完队列会自动退出。在此期间打开主窗口，应用会继续运行。
 
@@ -148,7 +148,7 @@ BROWSER_SELECTOR_SCREENSHOTS="$PWD/docs/images" swift test --filter compactChoos
 
 ## 常见问题
 
-- **链接跳过了选择框。** 请检查网站规则和书签偏好。明确指定浏览器的命令、浏览器内部跳转、内置网页和由其他应用处理的通用链接可能绕过默认浏览器。
+- **链接跳过了选择框。** 先检查「通用设置」里的「网页链接」，再检查网站规则和书签偏好。使用 GitHub CLI 时，还要检查 `GH_BROWSER`、`BROWSER` 和 `gh config get browser`。明确指定浏览器的命令、浏览器内部跳转、内置网页和由其他应用处理的通用链接可能绕过默认浏览器。
 - **浏览器或个人资料不可用。** 在「通用设置」和「个人资料」中刷新，修复或停用失效规则。无痕启动失败时，应用会重新询问，避免自动改用普通窗口。
 - **恢复默认设置或卸载。** 删除应用前，在「通用设置」中分别恢复「网页链接」和「HTML 文件」。原应用不可用时，可在系统设置中另选默认浏览器。对于 HTML 文件，在访达中打开「显示简介 → 打开方式 → 全部更改」。
 

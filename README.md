@@ -53,9 +53,9 @@ The script builds for the current Mac and verifies the signature. Use `./Scripts
 
 ## Getting started
 
-1. Launch Browser Selector and press **⌘,** to open General settings. The app starts in Simplified Chinese. Set **Language** to **English** if needed. **Appearance** defaults to **System** and also offers **Light** and **Dark**.
-2. Select **Test Link** to try `https://example.com/` with the current rules. Press **Esc** to cancel the picker.
-3. Optionally select **Set as Default** for **Web Links** and confirm in macOS. **HTML Files** has a separate setting for Finder.
+1. Launch Browser Selector. On the first direct launch, choose **Set as Default** for web links and HTML files and confirm in macOS, or cancel to use just the bookmark library.
+2. Press **⌘,** for General settings. A green check next to **BrowserSelector** identifies each active association. You can change **Web Links** and **HTML Files** here. macOS may switch both together. The app starts in Simplified Chinese. Set **Language** to **English** if needed.
+3. Select **Test Link** to preview the picker with `https://example.com/`. Press **Esc** to cancel. To test the actual system association, run `open 'https://example.com/'` in Terminal.
 
 To try the app once without changing system defaults, run the following from the project directory before moving the app.
 
@@ -64,7 +64,7 @@ open -a "$PWD/dist/Browser Selector.app" 'https://example.com/?demo=1#test'
 open -a "$PWD/dist/Browser Selector.app" "$PWD/Examples/check.html"
 ```
 
-After setting the defaults, use `open 'https://example.com/'` or double-click the [offline test page](Examples/check.html) in Finder.
+To test the HTML association, double-click the [offline test page](Examples/check.html) in Finder.
 
 Launching the app directly opens the library. Closing the window keeps the app running. Click the Dock icon to resume, or right-click it to search, add a bookmark or open settings. When launched only for incoming links, the picker exits after the queue is empty unless you open the main window.
 
@@ -148,7 +148,7 @@ BROWSER_SELECTOR_SCREENSHOTS="$PWD/docs/images" swift test --filter compactChoos
 
 ## Troubleshooting
 
-- **A link bypasses the picker.** Check saved rules and bookmark preferences. Explicit browser launches, in-browser navigation, embedded web views and universal links handled by another app can bypass the default browser.
+- **A link bypasses the picker.** Check **Web Links** in General, then website rules and bookmark preferences. For GitHub CLI, check `GH_BROWSER`, `BROWSER` and `gh config get browser`. Explicit browser launches, in-browser navigation, embedded web views and universal links handled by another app can bypass the default browser.
 - **A browser or profile is unavailable.** Refresh General settings and Profiles. Fix or disable stale rules. If a private launch fails, the picker lets you choose again without silently switching to a standard window.
 - **Restore defaults or uninstall.** In General, restore Web Links and HTML Files separately before removing the app. If the previous app is unavailable, select another default browser in System Settings. For HTML files, use Finder's **Get Info → Open with → Change All**.
 

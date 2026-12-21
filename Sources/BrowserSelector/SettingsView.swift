@@ -82,6 +82,16 @@ struct SettingsView: View {
                 }.buttonStyle(.plain)
             }
             Spacer()
+            if model.page != .general && !model.handlesWebLinks {
+                Button {
+                    Task { await model.changeDefaults(Handler.web, restore: false) }
+                } label: {
+                    Label(tr("Set as Default Browser"), systemImage: "globe")
+                        .font(.callout).frame(maxWidth: .infinity)
+                }
+                .controlSize(.large)
+                .disabled(model.changingDefaults)
+            }
         }
         .padding(.horizontal, 12).padding(.top, 40).padding(.bottom, 20)
         .frame(width: 198)
@@ -105,7 +115,7 @@ struct PageTitle: View {
 }
 
 private struct GeneralPage: View {
-    let model: AppModel
+    @Bindable var model: AppModel
 
     var body: some View {
         HStack {
@@ -120,8 +130,7 @@ private struct GeneralPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(spacing: 0) {
                     preferenceRow("circle.lefthalf.filled", tr("Appearance")) {
-                        Picker(tr("Appearance"), selection: Binding(get: { model.appearance },
-                                                                    set: model.selectAppearance)) {
+                        Picker(tr("Appearance"), selection: $model.appearance) {
                             Text(tr("System")).tag(AppAppearance.system)
                             Text(tr("Light")).tag(AppAppearance.light)
                             Text(tr("Dark")).tag(AppAppearance.dark)
@@ -129,15 +138,14 @@ private struct GeneralPage: View {
                     }
                     Divider().padding(.leading, 56)
                     preferenceRow("globe.asia.australia", tr("Language")) {
-                        Picker(tr("Language"), selection: Binding(get: { AppLanguage.shared.code },
-                                                                  set: model.selectLanguage)) {
+                        Picker(tr("Language"), selection: $model.language) {
                             Text(tr("Simplified Chinese")).tag("zh-Hans")
                             Text(verbatim: "English").tag("en")
                         }.labelsHidden().frame(width: 164)
                     }
                 }.settingsCard()
                 VStack(spacing: 0) {
-                    handlerRow(tr("Web Links"), symbol: "globe", types: [.https, .http])
+                    handlerRow(tr("Web Links"), symbol: "globe", types: Handler.web)
                     Divider().padding(.leading, 56)
                     handlerRow(tr("HTML Files"), symbol: "doc.text", types: [.html])
                 }.settingsCard()
@@ -192,27 +200,29 @@ private struct GeneralPage: View {
     }
 
     private func handlerRow(_ title: String, symbol: String, types: [Handler]) -> some View {
-        let installed = types.allSatisfy { model.isSelector($0) }
         let active = types.filter { model.isSelector($0) }
-        let canRestore = !active.isEmpty && active.allSatisfy { model.configuration.previousHandlers[$0.rawValue] != nil }
-        let current = types.map { model.handlers[$0].map(Browser.name(for:)) ?? tr("Unknown") }
+        let installed = active.count == types.count
+        let current = types.map { type in
+            if model.isSelector(type) { return "BrowserSelector" }
+            return model.handlers[type].map { Browser.name(for: $0) } ?? tr("Unknown")
+        }
+        let names = Set(current).count == 1 ? current[0] : current.joined(separator: " / ")
         let previous = active.compactMap { model.configuration.previousHandlers[$0.rawValue] }
             .compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
-            .map(Browser.name(for:))
+            .map { Browser.name(for: $0) }
         return HStack(spacing: 12) {
             icon(symbol)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).fontWeight(.medium)
                 if installed {
-                    Label(tr("Default"), systemImage: "checkmark.circle.fill")
-                        .font(.callout).foregroundStyle(.green)
+                    Label { Text(verbatim: names) } icon: { Image(systemName: "checkmark.circle.fill") }
+                        .font(.callout).foregroundStyle(.green).lineLimit(1)
                 } else {
-                    let names = Set(current).count == 1 ? current[0] : current.joined(separator: " / ")
-                    Text(tr("Current: %@", names)).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: names).font(.callout).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer()
-            if canRestore {
+            if !active.isEmpty && previous.count == active.count {
                 Button(Set(previous).count == 1 ? tr("Restore %@", previous[0]) : tr("Restore Defaults")) {
                     Task { await model.changeDefaults(types, restore: true) }
                 }
@@ -220,8 +230,6 @@ private struct GeneralPage: View {
             if !installed {
                 Button(tr("Set as Default")) { Task { await model.changeDefaults(types, restore: false) } }
                     .buttonStyle(.borderedProminent)
-            } else if !canRestore {
-                Text(tr("Managed by macOS")).font(.callout).foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 14).frame(height: 64)

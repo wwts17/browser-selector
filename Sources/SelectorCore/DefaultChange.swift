@@ -4,7 +4,7 @@ package enum Handler: String, CaseIterable, Sendable {
     case https, http, html
 }
 
-/// macOS can change both web schemes in a single confirmation. Take a snapshot
+/// macOS can change both web schemes and HTML in a single confirmation. Take a snapshot
 /// of all affected handlers before asking Launch Services to change any of them.
 package struct DefaultChange {
     package private(set) var originals: [String: String] = [:]
@@ -26,6 +26,10 @@ package struct DefaultChange {
                 originals[type.rawValue] = id
                 requested.append((type, selector))
             }
+        }
+        if !restore, requested.contains(where: { $0.handler == .https || $0.handler == .http }),
+           let html = current[.html], html != selector {
+            originals[Handler.html.rawValue] = html
         }
     }
 }

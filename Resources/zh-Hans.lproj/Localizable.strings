@@ -42,7 +42,6 @@
 "Could not read the bookmark file." = "无法读取书签文件。";
 "Could not save changes. %@" = "无法保存更改。%@";
 "Could not verify this profile. Select its folder." = "无法验证已有个人资料，请用“选择目录”指定正确的资料文件夹。";
-"Current: %@" = "当前使用 %@";
 "Cut" = "剪切";
 "Dark" = "深色";
 "Default" = "默认";
@@ -85,7 +84,6 @@
 "Link %@ Profile" = "关联 %@ 个人资料";
 "Linked %lld profiles." = "已关联 %lld 份个人资料。";
 "Manage Profiles…" = "管理个人资料…";
-"Managed by macOS" = "由 macOS 管理";
 "Minimize" = "最小化";
 "More" = "更多";
 "Move" = "移动";
@@ -137,7 +135,9 @@
 "Select a Bookmark" = "选择书签";
 "Select and Open" = "选择并打开";
 "Select the Local State file for %@." = "选择 %@ 的 Local State 文件。";
+"Set BrowserSelector as the default for web links and HTML files?" = "将 BrowserSelector 设为网页链接和 HTML 文件的默认应用？";
 "Set as Default" = "设为默认";
+"Set as Default Browser" = "设为默认浏览器";
 "Settings" = "设置";
 "Settings could not be read. The original file will be backed up before editing." = "配置读取失败，更改设置时将先备份原文件。";
 "Settings…" = "设置…";

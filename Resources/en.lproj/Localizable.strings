@@ -42,7 +42,6 @@
 "Could not read the bookmark file." = "Could not read the bookmark file.";
 "Could not save changes. %@" = "Could not save changes. %@";
 "Could not verify this profile. Select its folder." = "Could not verify this profile. Select its folder.";
-"Current: %@" = "Current: %@";
 "Cut" = "Cut";
 "Dark" = "Dark";
 "Default" = "Default";
@@ -85,7 +84,6 @@
 "Link %@ Profile" = "Link %@ Profile";
 "Linked %lld profiles." = "Linked %lld profiles.";
 "Manage Profiles…" = "Manage Profiles…";
-"Managed by macOS" = "Managed by macOS";
 "Minimize" = "Minimize";
 "More" = "More";
 "Move" = "Move";
@@ -137,7 +135,9 @@
 "Select a Bookmark" = "Select a Bookmark";
 "Select and Open" = "Select and Open";
 "Select the Local State file for %@." = "Select the Local State file for %@.";
+"Set BrowserSelector as the default for web links and HTML files?" = "Set BrowserSelector as the default for web links and HTML files?";
 "Set as Default" = "Set as Default";
+"Set as Default Browser" = "Set as Default Browser";
 "Settings" = "Settings";
 "Settings could not be read. The original file will be backed up before editing." = "Settings could not be read. The original file will be backed up before editing.";
 "Settings…" = "Settings…";

@@ -14,6 +14,8 @@ extension AppAppearance {
 }
 
 extension Handler {
+    static let web: [Handler] = [.https, .http]
+
     @MainActor var current: URL? {
         switch self {
         case .html: NSWorkspace.shared.urlForApplication(toOpen: UTType.html)
@@ -49,21 +51,25 @@ final class AppModel {
         }
     }
 
-    func selectLanguage(_ code: String) {
-        do {
-            try update { $0.language = code }
-            AppLanguage.shared.select(code)
-            languageChanged?()
-        } catch { message = explanation(error) }
+    var language: String {
+        get { AppLanguage.shared.code }
+        set {
+            do {
+                try update { $0.language = newValue }
+                AppLanguage.shared.select(newValue)
+                languageChanged?()
+            } catch { message = explanation(error) }
+        }
     }
 
-    var appearance: AppAppearance { configuration.appearance ?? .system }
-
-    func selectAppearance(_ value: AppAppearance) {
-        do {
-            try update { $0.appearance = value }
-            NSApp.appearance = value.native
-        } catch { message = tr("Could not save changes. %@", explanation(error)) }
+    var appearance: AppAppearance {
+        get { configuration.appearance ?? .system }
+        set {
+            do {
+                try update { $0.appearance = newValue }
+                NSApp.appearance = newValue.native
+            } catch { message = tr("Could not save changes. %@", explanation(error)) }
+        }
     }
 
     private let file: SettingsFile
@@ -147,9 +153,11 @@ final class AppModel {
     }
 
     func isSelector(_ type: Handler) -> Bool {
-        guard let url = handlers[type] else { return false }
-        return Bundle(url: url)?.bundleIdentifier == Bundle.main.bundleIdentifier
+        guard let url = handlers[type], let selector = Bundle.main.bundleIdentifier else { return false }
+        return Bundle(url: url)?.bundleIdentifier == selector
     }
+
+    var handlesWebLinks: Bool { Handler.web.allSatisfy { isSelector($0) } }
 
     func changeDefaults(_ types: [Handler], restore: Bool) async {
         guard !changingDefaults else { return }

@@ -42,7 +42,7 @@ import Testing
     #expect(state.focus == 0)
 }
 
-@MainActor @Test func appearanceChangesApplyAndSurviveRelaunch() throws {
+@MainActor @Test func generalSettingsApplyAndSurviveRelaunch() throws {
     let app = NSApplication.shared
     let previous = app.appearance
     let language = AppLanguage.shared.code
@@ -56,8 +56,12 @@ import Testing
     let model = AppModel(file: file)
     #expect(model.appearance == .system)
     #expect(AppLanguage.shared.code == "zh-Hans")
+    @Bindable var settings = model
+    $settings.language.wrappedValue = "en"
+    #expect(AppLanguage.shared.code == "en")
+    #expect(AppModel(file: file).language == "en")
     for choice in [AppAppearance.dark, .light, .system] {
-        model.selectAppearance(choice)
+        $settings.appearance.wrappedValue = choice
         #expect(app.appearance?.name == choice.native?.name)
         #expect(AppModel(file: file).appearance == choice)
     }

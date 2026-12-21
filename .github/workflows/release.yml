@@ -3,13 +3,22 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag matching the version on main (vX.Y.Z)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   validate:
@@ -24,10 +33,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+          fi
           git merge-base --is-ancestor HEAD origin/main
-          test "$GITHUB_REF_NAME" = "v$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
-          grep -Fq "## [${GITHUB_REF_NAME#v}]" CHANGELOG.md
+          test "$RELEASE_TAG" = "v$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)"
+          grep -Fq "## [${RELEASE_TAG#v}]" CHANGELOG.md
 
   ci:
     needs: validate
@@ -42,10 +54,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and verify both architectures
-        run: RELEASE_TAG="$GITHUB_REF_NAME" ./Scripts/package.sh
+        run: ./Scripts/package.sh
       - name: Extract release notes
         run: |
-          awk -v version="[${GITHUB_REF_NAME#v}]" '/^## / { printSection = ($2 == version); next } printSection' CHANGELOG.md > dist/notes.md
+          awk -v version="[${RELEASE_TAG#v}]" '/^## / { printSection = ($2 == version); next } printSection' CHANGELOG.md > dist/notes.md
           grep -q '[^[:space:]]' dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -73,9 +85,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          zip="Browser-Selector-${GITHUB_REF_NAME#v}-macOS-universal.zip"
+          zip="Browser-Selector-${RELEASE_TAG#v}-macOS-universal.zip"
           sha256sum "$zip" | cmp - SHA256SUMS.txt
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
-          gh release create "$GITHUB_REF_NAME" "$zip" SHA256SUMS.txt \
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+            if ! gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --silent 2>/dev/null; then
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST --silent \
+                -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA"
+            fi
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$RELEASE_TAG" "$zip" SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Browser Selector $GITHUB_REF_NAME" --notes-file notes.md
+            --title "Browser Selector $RELEASE_TAG" --notes-file notes.md

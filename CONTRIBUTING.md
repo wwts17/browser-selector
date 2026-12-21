@@ -27,4 +27,4 @@ The privacy check reads the Git index by default. The optional `--local` flag co
 
 Update the marketing version and build number in `Resources/Info.plist`. Add a matching `## [X.Y.Z]` entry to the changelog and verify the archive with `./Scripts/package.sh`. Quit the running app before replacing it.
 
-After CI passes on main, push the matching `vX.Y.Z` tag. The release workflow reruns CI, builds both architectures, verifies the signed app after extraction and publishes the ZIP and SHA-256 file. An existing release is never overwritten.
+After CI passes on main, push the matching `vX.Y.Z` tag or select **Actions → Release → Run workflow** on `main` and enter the tag. Both paths rerun CI, build both architectures, verify the signed app after extraction and publish the ZIP and SHA-256 file. A manual run creates the tag only after those checks pass and the tested commit is still the tip of `main`. Existing tags and releases are never overwritten.
